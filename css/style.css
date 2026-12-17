@@ -1,0 +1,377 @@
+/* Bookcase v12 — editorial, monochrome design.
+   Only the book spines take their colors from the user's genre palette.
+   The original cover artwork remains unaltered. */
+/* CSS 변수 선언: 전체 페이지의 색상, 글꼴 및 경계선을 공통으로 관리합니다. */
+:root {
+  color-scheme: light;
+  --page: #f8f8f8;
+  --panel: #fff;
+  --text: #191919;
+  --muted: #656565;
+  --border: #d0d0d0;
+  --button: #fff;
+  --button-hover: #ededed;
+  --shelf-frame: #202020;
+  --shelf-inside: #f2f2f2;
+  --shelf-wood: #d7d7d7;
+  --accent: #191919;
+  --inverse: #fff;
+  --grid-line: #dcdcdc;
+  --focus: #777;
+}
+/* 속성 선택자: 다크 모드일 때 동일한 CSS 변수에 어두운 흑백 값을 적용합니다. */
+:root[data-theme="black"] {
+  color-scheme: dark;
+  --page: #181818;
+  --panel: #212121;
+  --text: #f0f0f0;
+  --muted: #b4b4b4;
+  --border: #494949;
+  --button: #222;
+  --button-hover: #343434;
+  --shelf-frame: #a8a8a8;
+  --shelf-inside: #202020;
+  --shelf-wood: #323232;
+  --accent: #eaeaea;
+  --inverse: #191919;
+  --grid-line: #353535;
+  --focus: #c5c5c5;
+}
+/* 전체 선택자: 요소 크기를 계산할 때 테두리와 패딩을 너비에 포함합니다. */
+* { box-sizing: border-box; }
+/* 속성 선택자: 숨김 상태의 화면 및 모달 내부 요소를 표시하지 않습니다. */
+[hidden] { display: none !important; }
+/* 페이지 기본 레이아웃: 배경색, 글자색, 글꼴, 줄 간격을 지정합니다. */
+body { margin: 0; min-height: 100vh; background: var(--page); color: var(--text); font-family: Arial, "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.6; }
+/* 선택자 정의: button, input, select, textarea 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+button, input, select, textarea { font: inherit; }
+/* 선택자 정의: button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+button { cursor: pointer; border: 1px solid var(--border); border-radius: 0; background: var(--button); color: var(--text); padding: 10px 15px; font-weight: 600; transition: background .15s, color .15s; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+button:hover { background: var(--button-hover); }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* 선택자 정의: button.primary 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+button.primary { background: var(--accent); color: var(--inverse); border-color: var(--accent); }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+button.primary:hover { opacity: .84; }
+/* 선택자 정의: button[aria-pressed="true"]:not(.owner-name) 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+button[aria-pressed="true"]:not(.owner-name) { border: 1px solid var(--accent); box-shadow: inset 0 -2px var(--accent); }
+/* 컨테이너 클래스: 페이지의 최대 가로 폭과 중앙 여백을 설정합니다. */
+.container { max-width: 1112px; padding: 40px 36px 52px; margin: 0 auto; }
+/* 헤더 클래스: 전체 제목과 권수 표시를 가로 정렬합니다. */
+.masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border-top: 3px solid var(--text); border-bottom: 1px solid var(--text); padding: 20px 0 19px; margin-bottom: 30px; }
+/* 제목 태그: 화면 너비에 맞춰 큰 제목 크기를 조정합니다. */
+h1 { font-size: clamp(34px, 5.7vw, 74px); font-weight: 800; letter-spacing: -.075em; line-height: 1.12; margin: 0; overflow-wrap: anywhere; }
+/* 제목 버튼: 기본 버튼 스타일을 제거하여 전체 제목을 직접 수정하는 형태를 만듭니다. */
+.owner-name { position: relative; background: transparent; border: none; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.owner-name:hover, .owner-name:focus-visible { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+/* 선택자 정의: .edit-mark 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.edit-mark { position: absolute; top: -.7rem; right: -.5rem; font-size: 16px; opacity: 0; letter-spacing: normal; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.owner-name:hover .edit-mark, .owner-name:focus-visible .edit-mark { opacity: 1; }
+/* 책 권수: 숫자와 단위를 작고 정돈된 크기로 표시합니다. */
+.book-total { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; padding-bottom: 6px; font-variant-numeric: tabular-nums; }
+
+/* Thin, straight shelf grain and thicker ledges retain the bookcase silhouette. */
+/* 책장 외곽: 실제 책장 프레임과 두 개의 선반을 구성합니다. */
+.bookshelf { border: 2px solid var(--shelf-frame); background: var(--shelf-wood); padding: 7px; display: flex; flex-direction: column; gap: 8px; box-shadow: 5px 5px 0 var(--border); }
+/* 선반 클래스: Flexbox로 책을 왼쪽에서 오른쪽으로 배치하고 바닥에 정렬합니다. */
+.shelf { position: relative; height: 220px; display: flex; align-items: flex-end; gap: 4px; padding: 12px 13px 0; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--shelf-frame); background: var(--shelf-inside); box-shadow: inset 0 8px 0 color-mix(in srgb, var(--shelf-wood) 65%, transparent); scrollbar-width: thin; }
+/* 가상 요소: 별도 HTML 요소 없이 시각적 구분 또는 보조 표시를 생성합니다. */
+.shelf:empty::before { content: attr(data-empty); position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 13px; color: var(--muted); }
+/* 책등 클래스: 세로 쓰기 방향과 페이지별 동적 너비를 적용합니다. */
+.book { position: relative; flex: 0 0 auto; border: 1px solid #272727; border-radius: 2px 3px 0 0; padding: 13px 3px 20px; writing-mode: vertical-rl; text-orientation: mixed; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; font-size: 12px; font-weight: 700; line-height: 1.25; background: #aaa; box-shadow: inset 3px 0 0 #00000016, 1px 0 2px #00000020; transition: transform .14s; }
+/* 가상 요소: 별도 HTML 요소 없이 시각적 구분 또는 보조 표시를 생성합니다. */
+.book::after { content: ""; position: absolute; bottom: 8px; left: 3px; right: 3px; height: 4px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .5; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.book:hover, .book:focus-visible { transform: translateY(-4px); }
+/* 선택자 정의: .book.selected 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.book.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 선택자 정의: .book.dragging 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.book.dragging { opacity: .45; }
+/* 선택자 정의: .book.drop-before 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.book.drop-before { border-left: 4px solid var(--accent); }
+/* 선택자 정의: .book.drop-after 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.book.drop-after { border-right: 4px solid var(--accent); }
+/* 선택자 정의: .bookshelf.delete-mode .book 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.bookshelf.delete-mode .book { cursor: not-allowed; }
+/* The fine grid echoes notebook paper in the provided editorial reference. */
+/* 메뉴 영역: 네 개의 버튼을 한 줄로 배치하고 작은 화면에서는 가로 스크롤을 허용합니다. */
+.bookcase-controls { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 23px 0 20px; gap: 7px; margin-top: 21px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 24px 24px; scrollbar-width: thin; }
+/* 선택자 정의: .bookcase-controls button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.bookcase-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 0 auto; white-space: nowrap; font-size: 13px; padding: 11px 13px; min-height: 46px; }
+/* 선택자 정의: .search-icon 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-icon { display: inline-block; width: 12px; height: 12px; border: 1.6px solid currentColor; border-radius: 50%; position: relative; margin-right: 3px; }
+/* 가상 요소: 별도 HTML 요소 없이 시각적 구분 또는 보조 표시를 생성합니다. */
+.search-icon::after { content: ""; position: absolute; width: 5px; height: 1.5px; background: currentColor; transform: rotate(45deg); top: 9px; left: 8px; }
+/* 선택자 정의: .status-line 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.status-line { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Book detail: cover as a paper object, metadata and progress on the right. */
+/* 선택자 정의: .back-link 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.back-link { border: 0; background: transparent; padding: 2px 0; margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.back-link:hover { background: transparent; color: var(--text); text-decoration: underline; }
+/* 그리드 레이아웃: 표지 이미지와 책 메타데이터 영역을 좌우로 나눕니다. */
+.detail-layout { display: grid; grid-template-columns: minmax(180px, 270px) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 70px); padding: 12px 0 35px; }
+/* 표지 프레임: 2:3 비율과 테두리 지정으로 책 표지를 배치합니다. */
+.cover-frame { position: relative; margin: 0; width: 100%; aspect-ratio: 2 / 3; background: var(--shelf-inside); border: 1px solid var(--border); box-shadow: 5px 5px 0 var(--border); overflow: hidden; display: grid; place-items: center; }
+/* 이미지 태그: 원본 표지 비율을 유지하도록 object-fit을 사용합니다. */
+.cover-image { width: 100%; height: 100%; object-fit: contain; background: var(--panel); }
+/* 대체 표지: 표지가 없는 책의 제목과 저자를 흑백 영역에 표시합니다. */
+.cover-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 15% 12%; border-left: 7px solid var(--shelf-frame); background: var(--panel); }
+/* 선택자 정의: .cover-placeholder span:first-child 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cover-placeholder span:first-child { font-weight: 800; line-height: 1.25; font-size: clamp(14px, 3vw, 29px); letter-spacing: -.03em; overflow-wrap: anywhere; }
+/* 선택자 정의: .cover-placeholder span:last-child 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cover-placeholder span:last-child { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+/* 선택자 정의: .cover-action 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cover-action { display: block; font-size: 12px; padding: 7px 0; margin: 12px auto 0; background: transparent; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.cover-action:hover { color: var(--text); background: transparent; }
+/* 선택자 정의: #detail-title 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+#detail-title { font-size: clamp(28px, 4vw, 51px); line-height: 1.2; letter-spacing: -.045em; margin: 0 0 20px; overflow-wrap: anywhere; }
+/* 서지 정보: 저자 및 출판사 등을 구분선 사이에 표시합니다. */
+.metadata { border-top: 1px solid var(--text); border-bottom: 1px solid var(--border); padding: 13px 0; }
+/* 선택자 정의: .metadata p 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.metadata p { margin: 6px 0; overflow-wrap: anywhere; color: var(--muted); font-size: 14px; }
+/* 선택자 정의: .editable-field, .editable-note 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.editable-field, .editable-note { cursor: pointer; position: relative; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.editable-field:hover, .editable-field:focus-visible, .editable-note:hover, .editable-note:focus-visible { text-decoration: underline dotted; text-underline-offset: 4px; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.editable-field:hover::after, .editable-field:focus-visible::after, .editable-note:hover::after, .editable-note:focus-visible::after { content: " ✎"; font-size: 12px; white-space: nowrap; }
+/* 선택자 정의: .reading-section 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.reading-section { margin-top: 25px; }
+/* 선택자 정의: .section-heading 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+/* 선택자 정의: .section-heading h3 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.section-heading h3 { margin: 0; font-size: 15px; letter-spacing: -.025em; }
+/* 선택자 정의: #progress-text 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+#progress-text { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+/* 선택자 정의: .progress-control 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.progress-control { position: relative; cursor: pointer; padding: 12px 0; }
+/* 진행률 외곽 막대: 전체 페이지를 회색 배경으로 표시합니다. */
+.progress { height: 11px; background: var(--shelf-wood); border: 1px solid var(--border); overflow: hidden; }
+/* 진행률 채움 막대: JavaScript가 계산한 퍼센트만큼 너비를 변경합니다. */
+#progress-fill { background: var(--accent); width: 0; height: 100%; transition: width .2s; }
+/* 선택자 정의: .progress-edit-mark 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.progress-edit-mark { position: absolute; right: 0; top: -13px; opacity: 0; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.progress-control:hover .progress-edit-mark, .progress-control:focus-visible .progress-edit-mark { opacity: 1; }
+/* 독서 기록 그룹: 문장과 메모를 모눈종이 배경 위에 구성합니다. */
+.journal { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 26px; border: 1px solid var(--border); background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 24px 24px; }
+/* 기록 섹션: 본문과 제목을 흰색 또는 다크 패널로 구분합니다. */
+.journal-section { background: var(--panel); padding: 15px 18px; border: 1px solid var(--border); min-width: 0; }
+/* 선택자 정의: .journal-section .section-heading 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.journal-section .section-heading { border-bottom: 1px solid var(--border); padding: 0 0 10px; }
+/* 선택자 정의: .text-button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.text-button { background: transparent; color: var(--text); padding: 0; min-width: 31px; min-height: 31px; font-size: 22px; line-height: 1; border: 0; }
+/* 선택자 정의: .journal ul 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.journal ul { list-style: none; margin: 0; padding: 0; }
+/* 선택자 정의: .journal ul:empty 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.journal ul:empty { min-height: 36px; }
+/* 가상 요소: 별도 HTML 요소 없이 시각적 구분 또는 보조 표시를 생성합니다. */
+.journal ul:empty::after { content: attr(data-empty); color: var(--muted); font-size: 13px; display: block; margin-top: 10px; }
+/* 선택자 정의: .note-item 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.note-item { padding: 11px 0; border-bottom: 1px solid var(--border); }
+/* 선택자 정의: .note-item:last-child 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.note-item:last-child { border-bottom: 0; }
+/* 기록 텍스트: 입력한 줄바꿈 및 긴 문장을 유지합니다. */
+.note-text { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+
+/* Accessible native dialogs and compact editing controls. */
+/* dialog 태그: 입력 및 설정 팝업의 폭과 배경, 내부 여백을 지정합니다. */
+dialog { color: var(--text); background: var(--panel); border: 1px solid var(--text); border-radius: 0; width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 36px); padding: 27px; box-shadow: 7px 7px 0 #0003; overflow: auto; }
+/* 가상 요소: 별도 HTML 요소 없이 시각적 구분 또는 보조 표시를 생성합니다. */
+dialog::backdrop { background: #0007; }
+/* 선택자 정의: dialog h2 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+dialog h2 { margin: 0 0 20px; line-height: 1.25; font-size: 25px; letter-spacing: -.045em; border-bottom: 1px solid var(--text); padding-bottom: 13px; }
+/* 선택자 정의: dialog label 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+dialog label { display: block; color: var(--muted); font-size: 13px; font-weight: 600; margin: 10px 0; }
+/* 선택자 정의: input, select, textarea 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+input, select, textarea { display: block; min-width: 0; width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 0; padding: 10px; font-size: 14px; }
+/* 선택자 정의: label input, label select 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+label input, label select { margin-top: 5px; }
+/* 선택자 정의: input[type="color"] 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+input[type="color"] { height: 35px; padding: 3px; cursor: pointer; }
+/* 선택자 정의: textarea 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+textarea { resize: vertical; }
+/* 선택자 정의: .dialog-actions 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+/* 선택자 정의: .dialog-actions button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.dialog-actions button { font-size: 13px; }
+/* 선택자 정의: .hint 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.hint { color: var(--muted); font-size: 12px; margin: 8px 0 14px; }
+/* 그리드: 두 개 입력 항목을 같은 행으로 정렬합니다. */
+.form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* 선택자 정의: .form-cover 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.form-cover { float: right; margin: 0 0 10px 14px; width: 65px; }
+/* 선택자 정의: .form-cover img 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.form-cover img { display: block; width: 100%; max-height: 100px; object-fit: contain; }
+/* 선택자 정의: .genre-row 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.genre-row { display: grid; grid-template-columns: minmax(0,1fr) 52px 32px; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+/* 선택자 정의: .genre-row label 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.genre-row label { overflow-wrap: anywhere; }
+/* 선택자 정의: .genre-row button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.genre-row button { padding: 4px 7px; font-size: 14px; }
+/* 선택자 정의: .genre-add 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.genre-add { display: grid; grid-template-columns: minmax(0,1fr) 65px auto; gap: 8px; align-items: end; margin-top: 15px; }
+/* 선택자 정의: .genre-add button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.genre-add button { margin-bottom: 10px; font-size: 12px; padding: 10px 8px; }
+/* 선택자 정의: .language-options 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.language-options { display: flex; gap: 8px; }
+/* 선택자 정의: .language-options button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.language-options button { flex: 1; }
+/* 선택자 정의: .language-options button.active 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.language-options button.active { border-color: var(--text); background: var(--button-hover); }
+/* 선택자 정의: .sr-only 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Search result images are actual API cover images, not genre colors. */
+/* 선택자 정의: .search-dialog 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-dialog { width: min(690px, calc(100vw - 28px)); }
+/* 선택자 정의: .dialog-heading 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.dialog-heading { position: relative; }
+/* 선택자 정의: .dialog-heading h2 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.dialog-heading h2 { padding-right: 36px; }
+/* 선택자 정의: .icon-button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.icon-button { position: absolute; right: 0; top: -6px; border: none; background: transparent; font-size: 25px; padding: 0 6px; }
+/* 선택자 정의: .search-form 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-form { display: flex; gap: 8px; align-items: stretch; }
+/* 선택자 정의: .search-form input 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-form input { flex: 1; }
+/* 선택자 정의: .search-form button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-form button { flex-shrink: 0; }
+/* 선택자 정의: .search-provider 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-provider { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+/* 선택자 정의: .search-provider label 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-provider label { margin: 0; }
+/* 선택자 정의: .search-provider select 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-provider select { width: auto; padding: 5px 10px; font-size: 12px; }
+/* 선택자 정의: .key-row 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.key-row { display: flex; gap: 8px; }
+/* 선택자 정의: .key-row input 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.key-row input { flex: 1; }
+/* 선택자 정의: .search-status 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-status { color: var(--muted); font-size: 13px; min-height: 21px; margin: 15px 0 8px; }
+/* 결과 목록: 검색 결과가 길어질 때 모달 내부에서 스크롤합니다. */
+.search-results { display: flex; flex-direction: column; max-height: min(400px, 40vh); overflow-y: auto; }
+/* 검색 결과 버튼: 이미지, 텍스트, 선택 아이콘을 세 열로 나눕니다. */
+.search-result { display: grid; grid-template-columns: 55px minmax(0,1fr) auto; align-items: center; gap: 13px; width: 100%; background: var(--panel); text-align: left; border: 0; border-top: 1px solid var(--border); padding: 11px 3px; font-weight: 400; }
+/* 선택자 정의: .search-result:last-child 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.search-result:last-child { border-bottom: 1px solid var(--border); }
+/* 선택자 정의: .result-cover 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.result-cover { width: 55px; height: 76px; background: var(--shelf-wood); border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; }
+/* 선택자 정의: .result-cover img 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.result-cover img { width: 100%; height: 100%; object-fit: contain; }
+/* 선택자 정의: .result-cover-fallback 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.result-cover-fallback { width: 38%; height: 50%; border: 1px solid var(--muted); border-left-width: 4px; }
+/* 선택자 정의: .result-title 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.result-title { display: block; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+/* 선택자 정의: .result-meta 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.result-meta { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
+/* 선택자 정의: .result-arrow 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.result-arrow { padding: 0 5px; color: var(--muted); font-size: 19px; }
+/* 미디어 쿼리: 화면 폭 또는 접근성 선호에 따라 아래 스타일을 조건부 적용합니다. */
+@media (max-width: 680px) {
+  /* 컨테이너 클래스: 페이지의 최대 가로 폭과 중앙 여백을 설정합니다. */
+  .container { padding: 22px 18px 34px; }
+  /* 헤더 클래스: 전체 제목과 권수 표시를 가로 정렬합니다. */
+  .masthead { margin-bottom: 24px; padding: 15px 0; gap: 8px; }
+  /* 제목 태그: 화면 너비에 맞춰 큰 제목 크기를 조정합니다. */
+  h1 { font-size: clamp(29px, 7.5vw, 53px); }
+  /* 책 권수: 숫자와 단위를 작고 정돈된 크기로 표시합니다. */
+  .book-total { font-size: 11px; padding-bottom: 0; }
+  /* 선반 클래스: Flexbox로 책을 왼쪽에서 오른쪽으로 배치하고 바닥에 정렬합니다. */
+  .shelf { height: 190px; padding-left: 8px; padding-right: 8px; }
+  /* 책등 클래스: 세로 쓰기 방향과 페이지별 동적 너비를 적용합니다. */
+  .book { max-height: 175px; }
+  /* 메뉴 영역: 네 개의 버튼을 한 줄로 배치하고 작은 화면에서는 가로 스크롤을 허용합니다. */
+  .bookcase-controls { padding: 15px 0; }
+  /* 그리드 레이아웃: 표지 이미지와 책 메타데이터 영역을 좌우로 나눕니다. */
+  .detail-layout { grid-template-columns: minmax(112px, 38%) minmax(0,1fr); gap: 20px; }
+  /* 선택자 정의: #detail-title 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+  #detail-title { font-size: clamp(21px, 5.2vw, 38px); margin-bottom: 10px; }
+  /* 서지 정보: 저자 및 출판사 등을 구분선 사이에 표시합니다. */
+  .metadata { padding: 8px 0; }
+  /* 선택자 정의: .metadata p 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+  .metadata p { font-size: 12px; }
+  /* 선택자 정의: .reading-section .section-heading 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+  .reading-section .section-heading { align-items: flex-start; flex-direction: column; gap: 1px; }
+  /* 독서 기록 그룹: 문장과 메모를 모눈종이 배경 위에 구성합니다. */
+  .journal { padding: 12px; gap: 12px; }
+  /* dialog 태그: 입력 및 설정 팝업의 폭과 배경, 내부 여백을 지정합니다. */
+  dialog { padding: 19px; }
+}
+/* 미디어 쿼리: 화면 폭 또는 접근성 선호에 따라 아래 스타일을 조건부 적용합니다. */
+@media (max-width: 360px) { .form-pair { grid-template-columns: 1fr; gap: 0; } .genre-add { grid-template-columns: minmax(0,1fr) 55px; } .genre-add button { grid-column: 1 / -1; } }
+/* 미디어 쿼리: 화면 폭 또는 접근성 선호에 따라 아래 스타일을 조건부 적용합니다. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+/* 선택자 정의: .masthead h1 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.masthead h1 { min-width: 0; }
+/* 제목 버튼: 기본 버튼 스타일을 제거하여 전체 제목을 직접 수정하는 형태를 만듭니다. */
+.owner-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+/* 선택자 정의: button:disabled 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+button:disabled { cursor: not-allowed; opacity: .38; }
+
+/* 통합 설정의 영역별 구분선: 장르·글꼴·계정 기능을 시각적으로 묶습니다. */
+/* 통합 설정 모달: 글꼴 및 동기화 설정의 폭을 지정합니다. */
+.settings-dialog { width: min(575px, calc(100vw - 28px)); }
+/* 선택자 정의: .settings-section 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.settings-section { padding: 10px 0 17px; border-bottom: 1px solid var(--border); }
+/* 선택자 정의: .settings-section:last-child 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.settings-section:last-child { border-bottom: 0; }
+/* 선택자 정의: .settings-section h3 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.settings-section h3 { font-size: 14px; margin: 0 0 10px; font-weight: 700; }
+/* 선택자 정의: .settings-row 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.settings-row { display: block; width: 100%; margin-top: 10px; text-align: left; background: var(--panel); padding: 12px; font-size: 13px; }
+/* 가상 요소: 별도 HTML 요소 없이 시각적 구분 또는 보조 표시를 생성합니다. */
+.settings-row::after { content: "›"; float: right; }
+/* 선택자 정의: .settings-actions 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.settings-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+/* 선택자 정의: .settings-actions button 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.settings-actions button { font-size: 13px; }
+/* 글꼴 미리보기: 선택한 글꼴을 예시 제목과 기록에 적용합니다. */
+.font-preview { border: 1px solid var(--border); background: var(--page); padding: 14px; display: grid; gap: 4px; margin-top: 10px; }
+/* 선택자 정의: .font-preview strong 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.font-preview strong { font-size: 21px; letter-spacing: -.03em; }
+/* 선택자 정의: .font-preview span 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.font-preview span { font-size: 12px; color: var(--muted); }
+/* 선택자 정의: .account-name 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.account-name { font-size: 13px; overflow-wrap: anywhere; }
+/* 선택자 정의: .cloud-conflict 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cloud-conflict { border: 1px solid var(--border); padding: 12px; font-size: 13px; margin: 10px 0; }
+/* 선택자 정의: .cloud-conflict p 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cloud-conflict p { margin: 0; }
+/* 사용자 글꼴 변수: 버튼, 제목, 문장 및 메모까지 동일한 글꼴을 사용합니다. */
+/* CSS 변수 선언: 전체 페이지의 색상, 글꼴 및 경계선을 공통으로 관리합니다. */
+:root { --app-font: Arial, "Noto Sans KR", "Malgun Gothic", sans-serif; }
+/* 페이지 기본 레이아웃: 배경색, 글자색, 글꼴, 줄 간격을 지정합니다. */
+body { font-family: var(--app-font); }
+/* 독서 날짜: 진행률 아래에서 기간과 최근 기록 날짜를 표시합니다. */
+/* 독서 기간 영역: 시작일과 종료일을 진행률 아래에 표시합니다. */
+.reading-dates { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 7px; }
+/* 선택자 정의: .date-field 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.date-field { width: 100%; display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; border: 0; padding: 4px 0; background: transparent; font-size: 12px; text-align: left; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.date-field:hover { text-decoration: underline dotted; background: transparent; }
+/* 선택자 정의: .date-field span:last-child 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.date-field span:last-child { color: var(--muted); font-weight: 400; }
+/* 선택자 정의: #last-reading-date 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+#last-reading-date { margin: 4px 0 0; }
+/* 기록 날짜 텍스트: 문장과 메모 위에 작은 날짜를 표시합니다. */
+.note-date { display: block; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+/* 표지의 픽셀을 읽을 수 없는 경우 파일 선택 컨트롤을 제공합니다. */
+/* 선택자 정의: .cover-color-controls 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cover-color-controls { text-align: center; margin-top: 8px; }
+/* 선택자 정의: .cover-color-controls .hint 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.cover-color-controls .hint { margin: 3px 0; }
+/* 선택자 정의: .file-label 요소의 배치·여백·색상 또는 크기를 설정합니다. */
+.file-label { cursor: pointer; display: inline-block; margin-top: 2px; }
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.cover-color-controls:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* 백업 가져오기 버튼에 키보드 포커스가 도달할 때 외곽선을 표시합니다. */
+/* 상태 선택자: 마우스 또는 키보드 포커스를 받으면 상호작용 가능함을 표시합니다. */
+.settings-section:focus-within .file-label { text-decoration: underline; text-underline-offset: 3px; }
